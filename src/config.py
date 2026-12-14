@@ -1,0 +1,26 @@
+import os
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
+
+class Config:
+    MAISERVER_API = os.getenv('MAISERVER_API', 'http://127.0.0.1:8080')
+    THUMBNAIL_MAX_HEIGHT = int(os.getenv('THUMBNAIL_MAX_HEIGHT', 300))
+    THUMBNAIL_SAVE_EXT = os.getenv('THUMBNAIL_SAVE_EXT', 'png')
+    LAST_PLAY_TIME_FILE = os.getenv('LAST_PLAY_TIME_FILE', 'last_play_time.state')
+    CACHE_DIR = os.getenv('CACHE_DIR', 'cache')
+
+    TELEGRAM_API_ID = os.getenv('TELEGRAM_API_ID')
+    TELEGRAM_API_HASH = os.getenv('TELEGRAM_API_HASH')
+    TELEGRAM_BOT_TOKEN = os.getenv('TELEGRAM_BOT_TOKEN')
+    TELEGRAM_USER_SESSION_FILE = os.getenv('TELEGRAM_USER_SESSION_FILE', 'user.session')
+    TELEGRAM_BOT_SESSION_FILE = os.getenv('TELEGRAM_BOT_SESSION_FILE', 'bot.session')
+    TELEGRAM_CHANNEL = os.getenv('TELEGRAM_CHANNEL')
+
+    GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
+    GEMINI_MODEL = os.getenv('GEMINI_MODEL', 'gemini-3.1-flash-lite')
+
+    BILIBILI_COOKIES = os.getenv('BILIBILI_COOKIES', 'bilibili_cookies.state')
+    BILIBILI_SEARCH_LIMIT = int(os.getenv('BILIBILI_SEARCH_LIMIT', 20))
