@@ -24,7 +24,7 @@ class Config:
     BILIBILI = int(os.getenv('BILIBILI', 1))
     BILIBILI_COOKIES = os.getenv('BILIBILI_COOKIES', 'bilibili_cookies.state')
     BILIBILI_SEARCH_LIMIT = int(os.getenv('BILIBILI_SEARCH_LIMIT', 20))
-    BILIBILI_RESULT_LIMIT = int(os.getenv('BILIBILI_RESULT_LIMIT', 10))
+    BILIBILI_RESULT_LIMIT = int(os.getenv('BILIBILI_RESULT_LIMIT', 8))
 
     GEMINI = int(os.getenv('GEMINI', 0))
     GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
