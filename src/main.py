@@ -27,7 +27,7 @@ def get_last_play_time(file: str) -> datetime:
         return ret
 
     with open(file) as f:
-        return datetime.strptime(f.read(), TIME_FORMAT)
+        return datetime.strptime(f.read().strip(), TIME_FORMAT)
 
 
 def set_last_play_time(file: str, time: str):
