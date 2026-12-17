@@ -71,9 +71,7 @@ async def main():
     recent_play_records = get_recent_play_records(Config.MAISERVER_API)
     print(f'<- maiserver: got {len(recent_play_records)} record(s)')
 
-    for i, record in enumerate(recent_play_records):
-        if i == 0:
-            set_last_play_time(last_play_time_file, record['play_time'])
+    for record in recent_play_records:
         play_time = datetime.strptime(record['play_time'], TIME_FORMAT)
         if play_time > last_play_time and record['new_record']['score']:
             pending_records.append(record)
@@ -102,6 +100,7 @@ async def main():
             print(
                 f'--- processing record ({i + 1}/{len(pending_records)}): "{record["name"]}", {record["level"]}, {record["difficulty"]}'
             )
+            set_last_play_time(last_play_time_file, record['play_time'])
             kind = get_emoji(record['kind'])
             difficulty = get_emoji(record['difficulty'])
             level = record['level']
