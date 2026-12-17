@@ -21,8 +21,11 @@ class Config:
     TELEGRAM_CHANNEL = os.getenv('TELEGRAM_CHANNEL')
     TELEGRAM_SCORE_RANK_EMOJI_STYLE = os.getenv('TELEGRAM_SCORE_RANK_EMOJI_STYLE', 'circle')
 
-    GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
-    GEMINI_MODEL = os.getenv('GEMINI_MODEL', 'gemini-3.1-flash-lite')
-
+    BILIBILI = os.getenv('BILIBILI')
     BILIBILI_COOKIES = os.getenv('BILIBILI_COOKIES', 'bilibili_cookies.state')
     BILIBILI_SEARCH_LIMIT = int(os.getenv('BILIBILI_SEARCH_LIMIT', 20))
+    BILIBILI_RESULT_LIMIT = int(os.getenv('BILIBILI_RESULT_LIMIT', 10))
+
+    GEMINI = os.getenv('GEMINI', 0)
+    GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
+    GEMINI_MODEL = os.getenv('GEMINI_MODEL', 'gemini-3.1-flash-lite')

@@ -138,29 +138,35 @@ async def main():
             )
             print('cover img sent')
 
-            search_result = search_bilibili(
-                f'{record["name"]} {record["difficulty"]} {record["level"]}',
-                Config.BILIBILI_SEARCH_LIMIT,
-            )
-            filtered_result, (thought_tokens, input_tokens, output_tokens) = llm_filter(
-                name, difficulty, level, cover_img_path, search_result
-            )
-            if not filtered_result:
-                await bot_client.send_message(
-                    discussion_group, '🤡 No related videos were found.', reply_to=thread.id
+            if Config.BILIBILI:
+                search_result = search_bilibili(
+                    f'{record["name"]} {record["difficulty"]} {record["level"]}',
+                    Config.BILIBILI_SEARCH_LIMIT,
                 )
-                return
-            print(f'got {len(filtered_result)} related videos')
+                if Config.GEMINI:
+                    search_result, (thought_tokens, input_tokens, output_tokens) = llm_filter(
+                        name, difficulty, level, cover_img_path, search_result
+                    )
+                if not search_result:
+                    await bot_client.send_message(
+                        discussion_group, '🤡 No related videos were found.', reply_to=thread.id
+                    )
+                    return
+                print(f'got {len(search_result)} related videos')
+                if Config.BILIBILI_RESULT_LIMIT:
+                    search_result = search_result[: Config.BILIBILI_RESULT_LIMIT]
 
-            message = f'<blockquote>{get_emoji("BILIBILI")} Related Videos (Bilibili)</blockquote>'
-            for video in filtered_result:
-                message += (
-                    f'\n<a href="{video.webpage_url}">{video.title}</a> [by: {video.uploader}]'
+                message = (
+                    f'<blockquote>{get_emoji("BILIBILI")} Related Videos (Bilibili)</blockquote>'
                 )
-            await bot_client.send_message(
-                discussion_group, message, link_preview=False, reply_to=thread.id
-            )
-            print('related video sent')
+                for video in search_result:
+                    message += (
+                        f'\n<a href="{video.webpage_url}">{video.title}</a> [by: {video.uploader}]'
+                    )
+                await bot_client.send_message(
+                    discussion_group, message, link_preview=False, reply_to=thread.id
+                )
+                print('related video sent')
     finally:
         await user_client.disconnect()
         await bot_client.disconnect()
