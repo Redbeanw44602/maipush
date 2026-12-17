@@ -19,6 +19,7 @@ class Config:
     TELEGRAM_USER_SESSION_FILE = os.getenv('TELEGRAM_USER_SESSION_FILE', 'user.session')
     TELEGRAM_BOT_SESSION_FILE = os.getenv('TELEGRAM_BOT_SESSION_FILE', 'bot.session')
     TELEGRAM_CHANNEL = os.getenv('TELEGRAM_CHANNEL')
+    TELEGRAM_SCORE_RANK_EMOJI_STYLE = os.getenv('TELEGRAM_SCORE_RANK_EMOJI_STYLE', 'circle')
 
     GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
     GEMINI_MODEL = os.getenv('GEMINI_MODEL', 'gemini-3.1-flash-lite')
