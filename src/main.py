@@ -110,9 +110,10 @@ async def main():
             score_rank = get_emoji(record['score_rank'])
             score_int = int(record['score'])
             score_fra = int((record['score'] - score_int) * 10000)
+            delimiter = '| ' if len(sp_bonus + mp_bonus) > 0 else ''
             message = (
                 f'<blockquote>{kind}{difficulty} {level}「{name}」</blockquote>\n'
-                f'{sp_bonus}{mp_bonus}| RANK{score_rank}| <u><strong>{score_int}</strong>.{score_fra}%</u>'
+                f'{sp_bonus}{mp_bonus}{delimiter}RANK{score_rank}| <u><strong>{score_int}</strong>.{score_fra}%</u>'
             )
             post = await user_client.send_message(channel, message)
             print('main message sent')
