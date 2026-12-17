@@ -167,5 +167,15 @@ async def main():
         await bot_client.disconnect()
 
 
+async def start_polling():
+    while True:
+        try:
+            await main()
+        except Exception as e:
+            print(f'Uncaught exception ignored: {e}')
+        print('sleeping...')
+        time.sleep(Config.POLLING_INTERVAL_SECONDS)
+
+
 if __name__ == '__main__':
-    asyncio.run(main())
+    asyncio.run(start_polling())

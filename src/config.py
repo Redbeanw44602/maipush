@@ -7,6 +7,7 @@ load_dotenv()
 
 class Config:
     MAISERVER_API = os.getenv('MAISERVER_API', 'http://127.0.0.1:8080')
+    POLLING_INTERVAL_SECONDS = int(os.getenv('POLLING_INTERVAL_SECONDS', 300))
     THUMBNAIL_MAX_HEIGHT = int(os.getenv('THUMBNAIL_MAX_HEIGHT', 300))
     THUMBNAIL_SAVE_EXT = os.getenv('THUMBNAIL_SAVE_EXT', 'png')
     LAST_PLAY_TIME_FILE = os.getenv('LAST_PLAY_TIME_FILE', 'last_play_time.state')
