@@ -13,6 +13,7 @@ wheels/
 *.session*
 *.state
 .env
+assets
 cache
 
 # VSCode

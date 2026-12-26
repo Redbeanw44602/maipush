@@ -1,4 +1,17 @@
+import math
+import secrets
+from io import BytesIO
+
+from PIL import Image
+from telethon import TelegramClient, functions, types, utils
+from telethon.errors import (
+    PackShortNameOccupiedError,
+    ShortNameOccupiedError,
+    ShortnameOccupyFailedError,
+)
+
 from config import Config
+from dx_rating import generate_dx_rating_image
 
 # fmt: off
 # fallback emoji 🔠
@@ -115,6 +128,8 @@ _mapping = {
     'BILIBILI': (BILIBILI, '🌟'),
 }
 
+_dx_rating_fallback_emoji = '💯'
+
 _score_rank_emojis = [
     'SSS_PLUS',
     'SSS',
@@ -133,6 +148,10 @@ _score_rank_emojis = [
 ]
 
 
+def _format_emojis(emoji_seq: list[int], fallback: str) -> str:
+    return ''.join(f'<tg-emoji emoji-id="{emoji}">{fallback}</tg-emoji>' for emoji in emoji_seq)
+
+
 def get_emoji(name: str) -> str:
     if name == 'NONE':
         return ''
@@ -140,7 +159,94 @@ def get_emoji(name: str) -> str:
         name = f'{Config.TELEGRAM_SCORE_RANK_EMOJI_STYLE.upper()}_{name}'
     assert name in _mapping, 'unknown enum name'
     emoji_seq, fallback = _mapping[name]
-    ret = ''
-    for emoji in emoji_seq:
-        ret += f'<tg-emoji emoji-id="{emoji}">{fallback}</tg-emoji>'
-    return ret
+    return _format_emojis(emoji_seq, fallback)
+
+
+def _slice_to_emoji_tiles(img: Image.Image, tile_size: int = 100) -> list[Image.Image]:
+    if bbox := img.getbbox():
+        img = img.crop(bbox)
+
+    scaled_w = max(1, round(img.width * tile_size / img.height))
+    scaled = img.resize((scaled_w, tile_size), Image.Resampling.LANCZOS)
+
+    num_tiles = math.ceil(scaled_w / tile_size)
+    total_w = num_tiles * tile_size
+    strip = Image.new('RGBA', (total_w, tile_size), (0, 0, 0, 0))
+    strip.paste(scaled, (0, 0))
+
+    return [
+        strip.crop((i * tile_size, 0, (i + 1) * tile_size, tile_size)) for i in range(num_tiles)
+    ]
+
+
+async def get_dx_rating_emojis(
+    client: TelegramClient,
+    rating: int,
+    up_arrow: bool,
+    max_retries: int = 5,
+) -> str:
+    if max_retries < 1:
+        raise ValueError(f'max_retries must be >= 1, got {max_retries}')
+
+    img = generate_dx_rating_image(
+        rating, up_arrow=up_arrow, style=Config.TELEGRAM_SCORE_RANK_EMOJI_STYLE
+    )
+    tiles = _slice_to_emoji_tiles(img)
+
+    sticker_items: list[types.InputStickerSetItem] = []
+    for i, tile in enumerate(tiles):
+        buf = BytesIO()
+        tile.save(buf, format='PNG')
+        buf.seek(0)
+        file_name = f'dx_rating_{i}.png'
+        uploaded_file = await client.upload_file(buf, file_name=file_name)
+        uploaded_media = await client(
+            functions.messages.UploadMediaRequest(
+                peer=types.InputPeerSelf(),
+                media=types.InputMediaUploadedDocument(
+                    file=uploaded_file,
+                    mime_type='image/png',
+                    attributes=[types.DocumentAttributeFilename(file_name)],
+                    force_file=True,
+                ),
+            )
+        )
+        sticker_items.append(
+            types.InputStickerSetItem(
+                document=utils.get_input_document(uploaded_media),
+                emoji=_dx_rating_fallback_emoji,
+            )
+        )
+
+    up_prefix = 'up_' if up_arrow else ''
+    title = f'MaiPush DXRating {rating} ⬆️' if up_arrow else f'MaiPush DXRating {rating}'
+
+    for attempt in range(max_retries):
+        short_name = f'maipush_dxrating_{up_prefix}{rating}_{secrets.token_hex(4)}'
+        try:
+            sticker_set = await client(
+                functions.stickers.CreateStickerSetRequest(
+                    user_id=types.InputUserSelf(),
+                    title=title,
+                    short_name=short_name,
+                    stickers=sticker_items,
+                    emojis=True,
+                )
+            )
+            break
+        except (PackShortNameOccupiedError, ShortNameOccupiedError, ShortnameOccupyFailedError):
+            if attempt == max_retries - 1:
+                raise
+    else:
+        raise RuntimeError('Failed to create DX rating custom emoji pack')
+
+    await client(
+        functions.messages.UninstallStickerSetRequest(
+            stickerset=types.InputStickerSetID(
+                id=sticker_set.set.id,
+                access_hash=sticker_set.set.access_hash,
+            )
+        )
+    )
+    emoji_ids = [doc.id for doc in sticker_set.documents]
+    return _format_emojis(emoji_ids, _dx_rating_fallback_emoji)
