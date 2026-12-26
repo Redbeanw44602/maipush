@@ -27,13 +27,39 @@ cp .env.example .env
 
 Generally, lines that begin with `#` do not need to be modified, while lines that do not begin with `#` will likely need to be modified.
 
- - `TELEGRAM_SCORE_RANK_EMOJI_STYLE` - Select a style for the score rank icon
+ - `TELEGRAM_SCORE_RANK_EMOJI_STYLE=circle`
 
-Supported values: `prism`, `circle` (default)
+> Supported values: `prism`, `circle`
+
+Select a style for the score rank icon.
 
 prism | circle
 -|-
 <img width="64" height="30" alt="SSSp" src="https://github.com/user-attachments/assets/f55eead3-14a5-440f-8354-ce78bca50899" /> | <img width="64" height="30" alt="SSSp" src="https://github.com/user-attachments/assets/388e14ba-eaca-459a-8feb-4065ce37a763" />
+
+ - `BILIBILI=0`
+
+> Supported values: `0`, `1`
+
+Automatically search for related videos on Bilibili and post the results as replies below the thread.
+
+ - `GEMINI=0`
+
+> Supported values: `0`, `1`
+
+Since Bilibili search results often contain a large amount of irrelevant content, you can use AI to filter the results a second time.
+
+ - `DX_RATING_RISING=0`
+
+> [!TIP]
+> 1. To enable this feature, you need to place the resource files in the `assets` folder. Unfortunately, we cannot provide these resource files directly.
+> 2. This will create a custom emoji pack using user account. Please make sure you have enough quota (Telegram limits it to 200). You can view the packs you've created so far at [@stickers](https://t.me/stickers).
+
+> Supported values: `0`, `1`
+
+When an rise in the DX Rating is detected, automatically generate an image and push it.
+
+<img width="270" height="122" alt="image" src="https://github.com/user-attachments/assets/fdd60d38-593e-4ffc-841d-26de34a14db6" />
 
 ## LICENSE
 
