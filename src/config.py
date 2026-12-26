@@ -29,3 +29,4 @@ class Config:
     GEMINI = int(os.getenv('GEMINI', 0))
     GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
     GEMINI_MODEL = os.getenv('GEMINI_MODEL', 'gemini-3.1-flash-lite')
+    GEMINI_THINKING_EFFORT = os.getenv('GEMINI_THINKING_EFFORT', 'minimal')

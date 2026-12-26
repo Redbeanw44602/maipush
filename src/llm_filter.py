@@ -100,6 +100,9 @@ def filter(
     interaction = client.interactions.create(
         model=Config.GEMINI_MODEL,
         input=input,
+        generation_config={
+            'thinking_level': Config.GEMINI_THINKING_EFFORT,
+        },
         response_format=[
             {
                 'type': 'text',
