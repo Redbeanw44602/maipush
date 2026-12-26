@@ -21,7 +21,7 @@ class Config:
     TELEGRAM_CHANNEL = os.getenv('TELEGRAM_CHANNEL')
     TELEGRAM_SCORE_RANK_EMOJI_STYLE = os.getenv('TELEGRAM_SCORE_RANK_EMOJI_STYLE', 'circle')
 
-    BILIBILI = int(os.getenv('BILIBILI', 1))
+    BILIBILI = int(os.getenv('BILIBILI', 0))
     BILIBILI_COOKIES = os.getenv('BILIBILI_COOKIES', 'bilibili_cookies.state')
     BILIBILI_SEARCH_LIMIT = int(os.getenv('BILIBILI_SEARCH_LIMIT', 20))
     BILIBILI_RESULT_LIMIT = int(os.getenv('BILIBILI_RESULT_LIMIT', 8))
