@@ -124,14 +124,15 @@ async def main():
             post = await user_client.send_message(channel, message)
             print('main message sent')
 
-            detail = get_recent_play_record_detail(maiserver_api, record['id'])
-            if detail['dx_rating_growth_value'] > 0:
-                message = (
-                    f'<blockquote>DX Rating Rising <strong>(+{detail["dx_rating_growth_value"]})</strong></blockquote>\n'
-                    f'{await get_dx_rating_emojis(user_client, detail["dx_rating"], True)}'
-                )
-                await user_client.send_message(channel, message)
-                print('dx rating rising message sent')
+            if Config.DX_RATING_RISING:
+                detail = get_recent_play_record_detail(maiserver_api, record['id'])
+                if detail['dx_rating_growth_value'] > 0:
+                    message = (
+                        f'<blockquote>DX Rating Rising <strong>(+{detail["dx_rating_growth_value"]})</strong></blockquote>\n'
+                        f'{await get_dx_rating_emojis(user_client, detail["dx_rating"], True)}'
+                    )
+                    await user_client.send_message(channel, message)
+                    print('dx rating rising message sent')
 
             peer_thread = await user_client(
                 functions.messages.GetDiscussionMessageRequest(peer=channel, msg_id=post.id)
@@ -170,7 +171,7 @@ async def main():
                     await bot_client.send_message(
                         discussion_group, '🤡 No related videos were found.', reply_to=thread.id
                     )
-                    return
+                    continue
                 print(f'got {len(search_result)} related videos')
                 if Config.BILIBILI_RESULT_LIMIT:
                     search_result = search_result[: Config.BILIBILI_RESULT_LIMIT]
