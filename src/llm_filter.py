@@ -45,7 +45,7 @@ def filter(
 
         assert thumbnail_path.is_file(), 'thumbnail is not a file?'
 
-    client = genai.Client(api_key=Config.GEMINI_API_KEY)
+    client = genai.Client(enterprise=Config.GEMINI_ENTERPRISE == 1, api_key=Config.GEMINI_API_KEY)
     input = []
 
     data, mime_type = read_image(cover)
